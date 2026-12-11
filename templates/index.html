@@ -7,63 +7,164 @@
     <link rel="apple-touch-icon" href="/static/logo.jpeg">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
-       /* White Theme (Desktop aur Mobile dono ke liye - Desktop ka size wahi rahega) */
+      <style>
+        * { box-sizing: border-box; }
         body {
-            background: #f4f6f9 !important;
-            color: #1e293b !important;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
         }
         .header h2 {
-            color: #0f172a !important;
+            margin: 0;
+            color: #0f172a;
         }
         select {
-            background: #ffffff !important;
-            color: #0284c7 !important;
-            border: 1px solid #cbd5e1 !important;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #0284c7;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
         }
         .chat-container {
-            background: #ffffff !important;
-            border: 1px solid #e2e8f0 !important;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            position: relative;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
         }
-        .user-msg {
-            background: #0284c7 !important;
-            color: #ffffff !important;
+        .speak-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
         }
-        .ai-msg {
-            background: #f8fafc !important;
-            color: #1e293b !important;
-            border: 1px solid #e2e8f0 !important;
+        .speak-btn, .action-btn {
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
         }
-        .ai-msg code {
-            background: #e2e8f0 !important;
-            color: #0f172a !important;
+        .speak-btn {
+            background: #10b981;
+            color: #ffffff;
         }
-        .ai-msg pre {
-            background: #1e293b !important;
-            color: #f8fafc !important;
+        .speak-btn.speaking {
+            background: #ef4444;
+            color: #ffffff;
         }
         .action-btn {
-            background: #f1f5f9 !important;
-            color: #334155 !important;
-            border: 1px solid #cbd5e1 !important;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        #chat-box {
+            height: 400px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-right: 5px;
+        }
+        .msg {
+            padding: 12px 15px;
+            border-radius: 10px;
+            max-width: 85%;
+            line-height: 1.5;
+            font-size: 15px;
+            word-wrap: break-word;
+        }
+        .user-msg {
+            background: #0284c7;
+            color: #ffffff;
+            align-self: flex-end;
+            border-bottom-right-radius: 3px;
+        }
+        .ai-msg {
+            background: #f8fafc;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            align-self: flex-start;
+            border-bottom-left-radius: 3px;
+        }
+        .ai-msg pre {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 10px;
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+        .ai-msg code {
+            background: #e2e8f0;
+            color: #0f172a;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+        .ai-msg pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            align-items: center;
         }
         input[type="text"] {
-            background: #ffffff !important;
-            color: #0f172a !important;
-            border: 1px solid #cbd5e1 !important;
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 15px;
+            outline: none;
+        }
+        input[type="text"]:focus {
+            border-color: #0284c7;
+        }
+        button.send-btn, button.icon-btn {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button.send-btn {
+            background: #0284c7;
+            color: #ffffff;
         }
         button.icon-btn {
-            background: #ffffff !important;
-            color: #334155 !important;
-            border: 1px solid #cbd5e1 !important;
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
         }
 
-        /* Sirf Mobile Screen ke liye Full-Height Size */
+        /* Mobile ke liye Full-Height Layout */
         @media (max-width: 768px) {
-            * { box-sizing: border-box; }
             body {
-                padding: 10px !important;
-                margin: 0 !important;
+                margin: 0;
+                padding: 10px;
                 min-height: 100vh;
                 display: flex;
                 flex-direction: column;
@@ -72,14 +173,16 @@
                 flex: 1;
                 display: flex;
                 flex-direction: column;
-                padding: 12px !important;
+                padding: 14px;
             }
             #chat-box {
                 flex: 1;
-                min-height: 55vh !important;
-                max-height: 65vh !important;
+                height: auto;
+                min-height: 55vh;
             }
-        }  </style>
+        }
+    </style>
+    </style>
 </head>
 <body>
     <div class="header">
